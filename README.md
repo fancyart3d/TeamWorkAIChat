@@ -1,55 +1,65 @@
 # TeamWorkAI
 
-**A local multi-agent AI platform for Windows.**
+**A local multi-agent AI platform for Windows, powered by llama.cpp, GGUF models, and NVIDIA CUDA.**
 
-TeamWorkAI coordinates multiple locally hosted language models to work on the same task. Models can produce independent answers, compare and challenge one another's conclusions, and work toward a consolidated result.
+TeamWorkAI lets multiple locally hosted language models work on the same task in parallel. They generate independent responses, compare and challenge one another's conclusions through dialogue, and work toward a consolidated solution.
 
-Project website: https://fancyart3d.com/teamworkai.htm
+**Project website:** https://fancyart3d.com/teamworkai.htm  
+**Current website release:** TeamWorkAI Chat 3.6
 
-## Overview
+## Features
 
-TeamWorkAI is designed to run on your own Windows computer with GGUF models served by [llama.cpp](https://github.com/ggml-org/llama.cpp) and NVIDIA CUDA. Its workflow combines model routing, task orchestration, a browser-based chat interface, and integrations with local tools.
-
-Depending on the configured models and tools, workflows can include:
-
-- Multi-model collaboration and comparison of independent responses.
-- Internet, local-computer, and local-network information retrieval.
-- Software development and code-oriented tasks.
-- Autodesk Maya integration through PowerShell and Python.
-- Text and image-oriented workflows.
-- OpenAI-compatible API integration.
-- Local execution in which prompts, documents, source code, and model outputs can remain within the user's environment.
-
-Network access and local processing depend on the selected configuration. Internet access can be disabled for workflows that must remain isolated.
+- **Multi-agent collaboration:** multiple models independently analyze a task, discuss their responses, and work toward a consensus.
+- **Information retrieval:** agents can search the Internet, the local computer, and available local-network resources.
+- **Network control:** Internet access for agents can be enabled or disabled; additional isolation can be configured through Windows Firewall or a router.
+- **Software development:** code analysis, generation, modification, and verification using language models and connected tools.
+- **Autodesk Maya integration:** interaction with Maya's GUI and scene objects, plus Python execution through Maya's built-in interpreter.
+- **C++ build workflows:** with a configured compiler, source code can be compiled into libraries, Maya plugins, and executables (DLL/MLL/EXE).
+- **Visual analysis:** image-capable models can inspect screenshots of applications, web pages, and user interfaces and visually verify results.
+- **External integrations:** applications and services can connect through the OpenAI-compatible API.
+- **Local-first processing:** during local processing, source code, documents, prompts, and model outputs remain in the user's computing environment.
 
 ## Architecture
 
-The published setup is organized around three main processes:
+The documented Windows setup consists of three interacting processes:
 
-| Component | Role |
-| --- | --- |
-| **Router** | Runs `llama-server.exe`, loads configured GGUF models, and exposes an OpenAI-compatible API endpoint at `/v1/chat/completions`. |
-| **Chat server** | `TeamWorkAI.Chat.ps1` provides the browser-based chat interface and session/layout handling. |
-| **Runner** | `TeamWorkAI.ps1` coordinates tasks, manages requests, and launches the chat interface when needed. |
+| Component | Process / endpoint | Responsibility |
+| --- | --- | --- |
+| **Router** | `llama-server.exe`, port `8080` | Loads GGUF models using presets from `TeamWorkAI_models.ini` and exposes the OpenAI-compatible API, including `/v1/chat/completions`. |
+| **Chat server** | `TeamWorkAI.Chat.ps1`, port `8090` | Provides the browser-based chat interface and stores session and layout data. |
+| **Runner** | `TeamWorkAI.ps1` | Orchestrates task execution, manages waiting requests, and opens the chat interface. |
 
-Model and server options are configured through `TeamWorkAI_models.ini`. The documented setup uses llama.cpp features such as CUDA acceleration, Flash Attention, context and KV-cache settings, reasoning options, and optional draft-model configuration. Actual performance and context capacity depend on the hardware, model, and configuration.
+The model router uses llama.cpp. Depending on the selected model and build, configuration can include CUDA offload, reasoning options, Flash Attention, MTP draft models, sampling parameters, KV-cache types, and context-size settings. Vision support can be enabled for compatible workflows with an `mmproj` file.
+
+The router API is configured for local use at `http://127.0.0.1:8080/v1`; the chat interface is available at `http://127.0.0.1:8090/`.
+
+## Technology stack
+
+- Windows PowerShell 5.1+
+- Windows BAT / cmd.exe
+- [llama.cpp](https://github.com/ggml-org/llama.cpp)
+- GGUF language models
+- NVIDIA CUDA
+- OpenAI-compatible HTTP API
+- HTML and JavaScript
+- Python integration for Autodesk Maya
 
 ## Requirements
 
-The project website lists the following target environment:
+The project website documents this target environment:
 
 - Windows 10/11, x64.
-- NVIDIA GPU with CUDA support (Compute Capability 7.0 or newer).
+- NVIDIA GPU with CUDA support, Compute Capability 7.0 or newer.
 - PowerShell 5.1 or newer.
-- A web browser.
-- Approximately 32 GB of system RAM as a recommended baseline.
-- Approximately 30 GB of disk space for model files, plus approximately 1 GB for llama.cpp binaries.
+- A modern web browser.
+- Approximately 32 GB of system RAM.
+- Approximately 30 GB of disk space for GGUF models, plus approximately 1 GB for llama.cpp.
 
-These are indicative requirements, not a guarantee that every model will fit in GPU memory. Larger models and context sizes may require additional VRAM, system RAM, and disk space.
+These are baseline figures from the project documentation, not a guarantee that every model or context size will fit in GPU memory. Actual requirements depend on the model architecture and quantization, context size, available VRAM/RAM, and GPU/CPU offload settings.
 
-## Project files
+## Distribution layout
 
-The distribution described on the project website includes these files:
+The website's documented `teamworkai_bin` package contains the following files:
 
 | File | Purpose |
 | --- | --- |
@@ -57,54 +67,77 @@ The distribution described on the project website includes these files:
 | `TeamWorkAI.Chat.ps1` | Chat server and web interface. |
 | `TeamWorkAI.Run.ps1` | Runner wrapper. |
 | `TeamWorkAI.Maya.ps1` | Autodesk Maya integration. |
-| `TeamWorkAI.ChatBridge.ps1` | Chat and external-process bridge. |
+| `TeamWorkAI.ChatBridge.ps1` | Bridge between chat and external processes. |
 | `TeamWorkAI Search.ps1` | Search module. |
 | `maya_help_probe.py` | Maya help/probing utility. |
-| `TeamWorkAI_models.ini` | Model and server presets. |
-| `TeamWorkAI.bat`, `TeamWorkAI_start.bat`, `TeamWorkAI_stop.bat` | Main launch and stop scripts. |
-| `TeamWorkAI_router.bat`, `TeamWorkAI.Chat.bat` | Router and chat launch scripts. |
+| `TeamWorkAI_models.ini` | llama-server model presets. |
+| `TeamWorkAI.bat` | Standalone runner launcher. |
+| `TeamWorkAI_start.bat` | Starts the router, chat server, and runner. |
+| `TeamWorkAI_stop.bat` | Stops the process chain. |
+| `TeamWorkAI_router.bat` | Starts the router separately for debugging. |
+| `TeamWorkAI.Chat.bat` | Starts the chat server separately. |
 
-The repository is being prepared as the source-code home for the project. The website's distribution-folder listing is a reference to the published package; it does not mean that all of these files or third-party components are already present in this repository.
+The table describes the distribution documented on the project website. It does not imply that every listed file is already committed to this Git repository.
 
-## Installation and configuration
+## Installation outline
 
-The exact installation procedure depends on the version of the source files and the llama.cpp build being used. The project website documents a typical installation folder:
+1. Unpack the `teamworkai_bin` folder under the workspace root, following the documented layout: `<root>\ps1\teamworkai_bin\`.
+2. Download a Windows CUDA build of llama.cpp and locate `llama-server.exe`.
+3. Download compatible GGUF model files and, where configured, MTP draft models.
+4. Set the llama.cpp executable and model paths in the BAT files and `TeamWorkAI_models.ini`.
+5. Launch the complete process chain with `TeamWorkAI_start.bat`. Use `TeamWorkAI_router.bat` to run the model router separately for debugging.
+6. Stop the process chain with `TeamWorkAI_stop.bat`.
 
-```text
-<root>\\ps1\\teamworkai_bin\\
-```
+The documented working-data directory is `<root>\tmp\teamworkai\`. It stores session/layout data and logs.
 
-A separate working-data folder is recommended:
-
-```text
-<root>\\tmp\\teamworkai\\
-```
-
-Download and configure llama.cpp and the desired GGUF models separately. Review each model's license and redistribution terms before sharing model files. Do not assume that model weights, CUDA components, or other third-party dependencies may be redistributed with TeamWorkAI.
-
-For current project information and the published package, see:
-https://fancyart3d.com/teamworkai.htm
+For the full, version-specific installation instructions, model list, and configuration details, use the [project website](https://fancyart3d.com/teamworkai.htm).
 
 ## Security
 
-- Keep API keys, passwords, access tokens, and other credentials out of source files and Git history.
-- Use locally managed secrets or environment-specific configuration for credentials.
-- Review network binding, CORS, and firewall settings before exposing any endpoint beyond localhost.
-- Treat downloaded models, scripts, and external tools as third-party code and verify their provenance.
+- Keep credentials and private access tokens out of source code and Git history.
+- Review API authentication, network binding, CORS, and firewall rules before exposing a service beyond localhost.
+- Download model weights and third-party tools from trusted sources.
+- Check the license terms of each model and dependency before redistributing it.
 
 ## License
 
-A repository license has not yet been specified. Until a license file is added, do not assume that the source code is available for reuse, modification, or redistribution. Third-party components and model files remain subject to their own licenses.
+No repository license has been declared yet. Until a license is added, do not assume that the repository's source code is licensed for reuse, modification, or redistribution. Third-party dependencies and model weights are governed by their own licenses.
 
 ---
 
 ## Русский
 
-**TeamWorkAI** — локальная multi-agent AI-платформа для Windows. Она позволяет нескольким локально запущенным языковым моделям параллельно работать над одной задачей, сравнивать независимые ответы, оспаривать выводы и формировать общий результат.
+**TeamWorkAI** — локальная мультиагентная AI-платформа для Windows на базе llama.cpp, GGUF-моделей и NVIDIA CUDA.
 
-В основе описанной архитектуры — `llama.cpp`, GGUF-модели и NVIDIA CUDA. Система включает маршрутизатор моделей, сервер браузерного чата, исполнитель задач, поиск, интеграцию с Autodesk Maya и подключение локальных инструментов.
+Несколько локально запущенных языковых моделей одновременно работают над одной задачей: формируют независимые ответы, сравнивают и оспаривают выводы друг друга в диалоге и стремятся выработать согласованное решение.
 
-Основные сценарии: совместная работа моделей, поиск информации в интернете и локальной сети, разработка программного обеспечения, работа с текстом и изображениями, а также интеграция с Maya через PowerShell и Python.
+### Возможности
 
-Подробности, актуальная сборка и инструкции: https://fancyart3d.com/teamworkai.htm
+- Совместная работа нескольких моделей над одной задачей.
+- Поиск в интернете, на локальном компьютере и в доступных ресурсах локальной сети.
+- Управление доступом агентов к интернету, включая возможность дополнительной изоляции через Windows Firewall или роутер.
+- Анализ, написание, изменение и проверка программного кода.
+- Интеграция с Autodesk Maya: работа с GUI и объектами сцены, выполнение Python через встроенный интерпретатор Maya.
+- Сборка C++ библиотек, Maya-плагинов и исполняемых файлов DLL/MLL/EXE при наличии настроенного компилятора.
+- Анализ скриншотов и визуальная проверка результатов с помощью моделей с поддержкой изображений.
+- Подключение внешних приложений и сервисов через OpenAI-совместимый API.
+- Локальная обработка данных: исходный код, документы, запросы и результаты моделей могут оставаться в собственной вычислительной среде.
+
+### Архитектура
+
+Система состоит из трёх взаимодействующих процессов:
+
+- **Router** — `llama-server.exe`, порт `8080`: загрузка GGUF-моделей по пресетам `TeamWorkAI_models.ini`, OpenAI-совместимый API.
+- **Chat server** — `TeamWorkAI.Chat.ps1`, порт `8090`: браузерный чат с сохранением сессий и настроек интерфейса.
+- **Runner** — `TeamWorkAI.ps1`: оркестрация выполнения задач, управление запросами и запуск интерфейса чата.
+
+Технологический стек: PowerShell 5.1+, BAT/cmd.exe, llama.cpp, GGUF, NVIDIA CUDA, OpenAI-compatible API, HTML/JavaScript и Python-интеграция Autodesk Maya.
+
+### Системные требования
+
+Windows 10/11 x64, NVIDIA GPU с CUDA (Compute Capability 7.0+), PowerShell 5.1+, веб-браузер, ориентировочно 32 ГБ RAM и 30 ГБ дискового пространства для GGUF-моделей плюс около 1 ГБ для llama.cpp. Фактические требования зависят от модели, контекста и распределения вычислений между GPU и CPU.
+
+### Установка
+
+Полная инструкция, актуальный дистрибутив TeamWorkAI Chat 3.6, список моделей и параметры конфигурации находятся на [официальной странице проекта](https://fancyart3d.com/teamworkai.htm).
 

@@ -101,7 +101,7 @@ For the full, version-specific installation instructions, model list, and config
 
 ## Copyright and license
 
-Copyright (c) 2026 FancyArt3D / Roman Larionov.
+Copyright (c) 2026 Roman Larionov (FancyArt3D).
 
 This project is licensed under the **GNU General Public License v3.0 only (GPL-3.0-only)**. See the [LICENSE](LICENSE) file for the complete license text.
 

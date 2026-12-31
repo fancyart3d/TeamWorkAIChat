@@ -99,9 +99,15 @@ For the full, version-specific installation instructions, model list, and config
 - Download model weights and third-party tools from trusted sources.
 - Check the license terms of each model and dependency before redistributing it.
 
-## License
+## Copyright and license
 
-No repository license has been declared yet. Until a license is added, do not assume that the repository's source code is licensed for reuse, modification, or redistribution. Third-party dependencies and model weights are governed by their own licenses.
+Copyright (c) 2026 FancyArt3D / Roman Larionov.
+
+This project is licensed under the **GNU General Public License v3.0 only (GPL-3.0-only)**. See the [LICENSE](LICENSE) file for the complete license text.
+
+The GPL allows commercial use, sale, modification, and redistribution, subject to its conditions. When distributing covered modified versions, the GPL's copyleft and corresponding-source requirements apply. Third-party dependencies and model weights are governed by their own licenses.
+
+Contributions from third parties remain subject to their contributors' copyright. A separate Contributor License Agreement (CLA) has not yet been established; do not assume that submitting a contribution grants the project owner separate rights to distribute that contribution under proprietary terms.
 
 ---
 

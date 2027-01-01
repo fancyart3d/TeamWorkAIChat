@@ -1,0 +1,6 @@
+# Keep the Windows scripts byte-identical to the distribution (BOM and CRLF preserved)
+*.ps1 -text
+*.bat -text
+*.ini -text
+*.py -text
+*.txt -text

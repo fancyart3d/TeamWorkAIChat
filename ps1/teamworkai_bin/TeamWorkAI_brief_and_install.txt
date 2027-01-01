@@ -1,0 +1,264 @@
+# TEAMWORKAI — FULL PAGE TEXT
+
+# ENGLISH VERSION
+
+## Short Description
+
+# TeamWorkAI Chat — Local AI Platform
+
+TeamWorkAI Chat is a local multi-agent AI platform for Windows that runs compatible GGUF language models on your own hardware using llama.cpp and NVIDIA CUDA.
+The platform enables multiple AI models to work on the same question simultaneously, generating independent opinions, comparing responses, challenging or confirming each other's conclusions through dialogue, and working toward a consensus-based solution.
+The platform is designed for a wide range of information-related tasks, including Internet, local computer, and local network search, software development, and processing text and visual information.
+During local processing, source code, documents, prompts, and model outputs remain within your own computing environment.
+
+**Requirements:** Windows 10/11 x64 · NVIDIA GPU (CUDA) · PowerShell 5.1+ · Web browser.
+
+## Description
+
+### Overview
+
+The platform uses models compatible with llama.cpp in GGUF format. Models of various sizes and architectures are supported. Actual limitations are determined by the compatibility of the model with the llama.cpp version in use, the available GPU and RAM resources, and the settings for distributing computation between GPU and CPU. Models and their launch parameters are configured through `TeamWorkAI_models.ini`.
+
+### Architecture — Three Interacting Processes
+
+- **Router** — `llama-server.exe` (CUDA), port 8080: OpenAI-compatible endpoint (`/v1/chat/completions`), loads GGUF models by the `TeamWorkAI_models.ini` presets. Supports reasoning (CoT), a configurable token budget (`reasoning-budget`), MTP acceleration using draft models (`spec-draft-model`), KV-cache q4_0, Flash Attention, and context up to 270K. If the model's base weights do not support vision, it can be enabled via the `mmproj` flag.
+- **Chat server** — `TeamWorkAI.Chat.ps1`, port 8090: web chat interface with session and layout persistence at `http://127.0.0.1:8090/`.
+- **Runner** — `TeamWorkAI.ps1`: task execution management, request waiting, and automatic opening of the chat tab with duplicate protection (one tab per each cold browser start).
+
+### What It Does
+
+- **Collective model work:** multiple AI models can work on the same task simultaneously, produce independent responses, discuss them in dialogue, challenge or confirm each other's conclusions, and work toward a consensus-based solution.
+- **Information search:** search on the Internet, on the local computer, and in available local network resources. The **Internet ON/OFF** switch allows or forbids agents to use Internet search. If necessary, the computer's Internet access can additionally be fully blocked with Windows Firewall system rules or the firewall settings of your router.
+- **Software development:** analysis, writing, modification, and verification of program code using language models and connected tools.
+- **External tool integration:** connecting applications and services through the OpenAI-compatible API (`http://127.0.0.1:8080/v1`, API key `Q36`).
+- **Visual analysis:** models with image support can analyze screenshots of web pages, applications, and user interfaces, recognizing their content and the layout of elements. Agents can create screenshots on their own, receive tasks through images, and visually verify task results against screenshots of the real interface.
+- **Integrations:** Autodesk Maya (3D assistant), Search, and ChatBridge for interaction with external processes.
+- **Launch management:** starting the entire process chain in hidden mode via `TeamWorkAI_start.bat` and stopping it via `TeamWorkAI_stop.bat`.
+
+### Technology Stack
+
+PowerShell 5.1+ · cmd.exe BAT · llama.cpp (CUDA) · GGUF · OpenAI-compatible API · HTML/JavaScript · built-in web chat.
+
+### Delivery Contents (`teamworkai_bin` folder)
+
+- `TeamWorkAI.ps1` — runner / task orchestrator
+- `TeamWorkAI.Chat.ps1` — chat server and web UI
+- `TeamWorkAI.Run.ps1` — runner wrapper
+- `TeamWorkAI.Maya.ps1` — Autodesk Maya integration
+- `TeamWorkAI.ChatBridge.ps1` — chat-to-external-process bridge
+- `TeamWorkAI Search.ps1` — search module
+- `maya_help_probe.py` — Maya help probe
+- `TeamWorkAI_models.ini` — model presets for llama-server
+- `TeamWorkAI.bat` — standalone runner launcher
+- `TeamWorkAI_start.bat` — hidden cascade start (router → chat → runner)
+- `TeamWorkAI_stop.bat` — stops the process chain
+- `TeamWorkAI_router.bat` — llama-server only (debugging)
+- `TeamWorkAI.Chat.bat` — chat server only
+
+## Installation
+
+### Requirements
+
+Windows 10/11 x64 · NVIDIA GPU with CUDA (Compute Capability ≥ 7.0) · PowerShell 5.1+ · approximately 30 GB disk space for GGUF models + approximately 1 GB for llama.cpp · 32 GB RAM (64 GB recommended for 270K context).
+
+### Step 1. File Placement
+
+Unpack the `teamworkai_bin` folder (all PS1, INI, and BAT files) into any convenient directory, keeping it two levels below your workspace root:
+
+`<root>\ps1\teamworkai_bin\`
+
+The runner root is derived automatically as two levels up from the BAT file. Sessions, layout, and logs are stored in:
+
+`<root>\tmp\teamworkai\`
+
+### Step 2. Installing llama.cpp (CUDA)
+
+Download a prebuilt CUDA build of llama.cpp for Windows from the [official GitHub repository](https://github.com/ggml-org/llama.cpp) and unpack it into any folder.
+
+The following file must exist:
+
+`<llama-folder>\llama-server.exe`
+
+You will specify its location in the BAT files in Step 4.
+
+### Step 3. Downloading GGUF Models
+
+Download compatible GGUF models into any folder of your choice.
+
+The following model files are referenced by the supplied `TeamWorkAI_models.ini` presets:
+
+- `KAT-Coder-V2.5-Dev.APEX-I-NanoPlus-V2.1.gguf`
+- `mtp-KAT-Coder-V2.5-Dev-Q4_0.gguf`
+- `Tiel-Coder-35B-A3B-MTP-UD-IQ3_XXS.gguf`
+- `Cyber-Tiel-Coder-35B-A3B.APEX-I-NanoPlus.gguf`
+- `mtp-Cyber-Tiel-Coder-35B-A3B.gguf`
+
+The main models (one active at a time, selected through a preset). The `mtp-*` files are draft models used for MTP acceleration.
+
+Other compatible GGUF models can also be used by configuring the corresponding model paths and parameters in `TeamWorkAI_models.ini`.
+
+### Step 4. Path Setup
+
+- In `TeamWorkAI_start.bat` — specify the path to `llama-server.exe` (approximately line 67).
+- In `TeamWorkAI_router.bat` (lines 23–25) — configure the `cd /d` target (set it to your llama.cpp folder or remove it; the server path below is absolute) and specify the path to `llama-server.exe`.
+- In `TeamWorkAI_models.ini` — configure `model =` (path to the main GGUF model) and `spec-draft-model =` (path to the MTP draft model) in each relevant section.
+
+API key `Q36` is configured in all BAT files and in the llama-server `--api-key` argument. If you change it, update it in all files.
+
+### Step 5. Launch
+
+- `TeamWorkAI_start.bat` — starts the complete process chain in hidden mode: router (8080) → chat (8090) → runner. The runner automatically opens `http://127.0.0.1:8090/`. Press any key in the launcher window to stop the cascade.
+- `TeamWorkAI_router.bat` — starts only llama-server on port 8080 for debugging models and presets.
+- `TeamWorkAI_stop.bat` — stops llama-server, runner, and chat and closes their windows. The `browser` argument additionally closes the chat tab.
+
+### Verification
+
+- `GET http://127.0.0.1:8080/health` (Authorization: Bearer Q36)
+- `GET http://127.0.0.1:8080/v1/models`
+- Chat UI: `http://127.0.0.1:8090/`
+
+### Logs
+
+- `<root>\tmp\teamworkai\bridge\telemetry\router.log`
+- `<root>\tmp\teamworkai\bridge\telemetry\chat.log`
+- `<root>\tmp\teamworkai\bridge\telemetry\runner.log`
+- `<root>\tmp\teamworkai\logs\console_live.log`
+
+---
+
+## Краткое описание
+
+# TeamWorkAI Chat — локальная AI-платформа
+
+TeamWorkAI Chat — локальная мультиагентная AI-платформа для Windows, запускающая совместимые языковые модели в формате GGUF на собственном оборудовании с использованием llama.cpp и NVIDIA CUDA.
+Платформа позволяет нескольким AI-моделям одновременно работать над одним вопросом: формировать независимые мнения, сопоставлять ответы, оспаривать или подтверждать выводы друг друга в режиме диалога и вырабатывать согласованное решение.
+Платформа предназначена для широкого спектра задач по работе с информацией: поиска в интернете, на локальном компьютере и в локальной сети, разработки программного обеспечения, обработки текстовой и визуальной информации.
+При локальной обработке исходный код, документы, запросы и результаты работы моделей остаются внутри собственной вычислительной среды.
+**Требования:** Windows 10/11 x64 · NVIDIA GPU (CUDA) · PowerShell 5.1+ · веб-браузер.
+
+## Описание
+
+### Обзор
+
+Платформа использует совместимые с llama.cpp модели в формате GGUF. Поддерживаются модели различных размеров и архитектур. Фактические ограничения определяются совместимостью модели 
+с используемой версией llama.cpp, доступными ресурсами GPU и RAM, а также настройками распределения вычислений между GPU и CPU. Модели и параметры их запуска настраиваются через `TeamWorkAI_models.ini`.
+
+### Архитектура — три взаимодействующих процесса
+
+- **Router** — `llama-server.exe` (CUDA), порт 8080: OpenAI-совместимый endpoint (`/v1/chat/completions`), загрузка GGUF-моделей по пресетам `TeamWorkAI_models.ini`. Поддерживает рассуждения (CoT), 
+настраиваемый бюджет токенов (`reasoning-budget`), ускорение MTP с использованием draft-моделей (`spec-draft-model`), KV-cache q4_0, Flash Attention и контекст до 270K.
+- **Chat server** — `TeamWorkAI.Chat.ps1`, порт 8090: веб-интерфейс чата с сохранением сессий и настроек интерфейса по адресу `http://127.0.0.1:8090/`.
+- **Runner** — `TeamWorkAI.ps1`: управление выполнением задач, ожидание запросов и автоматическое открытие вкладки чата с защитой от дубликатов (одна вкладка при каждом холодном запуске браузера).
+
+### Что умеет
+
+- **Коллективная работа моделей:** несколько AI-моделей могут одновременно работать над одной задачей, формировать независимые ответы, обсуждать их в режиме диалога, оспаривать или подтверждать 
+выводы друг друга и вырабатывать согласованное решение.
+- **Поиск информации:** поиск в интернете, на локальном компьютере и в доступных ресурсах локальной сети. Переключатель **Internet ON/OFF** разрешает или запрещает использование интернет-поиска агентами. 
+При необходимости доступ компьютера к интернету можно дополнительно полностью заблокировать системными правилами Windows Firewall или настройками межсетевого экрана маршрутизатора.
+- **Разработка программного обеспечения:** анализ, написание, изменение и проверка программного кода с использованием языковых моделей и подключённых инструментов.
+- **Интеграция внешних инструментов:** подключение приложений и сервисов через OpenAI-совместимый API (`http://127.0.0.1:8080/v1`, API key `Q36`).
+- **Визуальный анализ:** модели с поддержкой изображений могут анализировать скриншоты веб-страниц, приложений и пользовательских интерфейсов, распознавать их содержимое и расположение элементов. 
+Агенты могут самостоятельно создавать скриншоты, получать задания по изображениям и визуально проверять результаты выполнения задач по снимкам реального интерфейса.
+- **Интеграции:** Autodesk Maya (3D-ассистент), Search и ChatBridge для взаимодействия с внешними процессами.
+- **Управление запуском:** запуск всей цепочки процессов в скрытом режиме через `TeamWorkAI_start.bat` и остановка через `TeamWorkAI_stop.bat`.
+
+### Технологический стек
+
+PowerShell 5.1+ · cmd.exe BAT · llama.cpp (CUDA) · GGUF · OpenAI-compatible API · HTML/JavaScript · встроенный веб-чат.
+
+### Состав поставки (папка `teamworkai_bin`)
+
+- `TeamWorkAI.ps1` — раннер / оркестратор задач
+- `TeamWorkAI.Chat.ps1` — чат-сервер и веб-интерфейс
+- `TeamWorkAI.Run.ps1` — обёртка раннера
+- `TeamWorkAI.Maya.ps1` — интеграция с Autodesk Maya
+- `TeamWorkAI.ChatBridge.ps1` — мост взаимодействия чата с внешними процессами
+- `TeamWorkAI Search.ps1` — модуль поиска
+- `maya_help_probe.py` — модуль проверки справки Maya
+- `TeamWorkAI_models.ini` — пресеты моделей для llama-server
+- `TeamWorkAI.bat` — отдельный запуск раннера
+- `TeamWorkAI_start.bat` — скрытый запуск всей цепочки (router → chat → runner)
+- `TeamWorkAI_stop.bat` — остановка цепочки процессов
+- `TeamWorkAI_router.bat` — отдельный запуск llama-server для отладки
+- `TeamWorkAI.Chat.bat` — отдельный запуск чат-сервера
+
+## Установка
+
+### Требования
+
+Windows 10/11 x64 · GPU NVIDIA с CUDA (Compute Capability ≥ 7.0) · PowerShell 5.1+ · приблизительно 30 ГБ дискового пространства для GGUF-моделей + приблизительно 1 ГБ для llama.cpp · 32 ГБ RAM 
+(64 ГБ рекомендуется для контекста 270K).
+
+### Шаг 1. Размещение файлов
+
+Распакуйте папку `teamworkai_bin` (все PS1-, INI- и BAT-файлы) в любую удобную директорию, расположенную на два уровня ниже корня рабочей области:
+
+`<root>\ps1\teamworkai_bin\`
+
+Корень раннера автоматически определяется как два уровня вверх от BAT-файла. Сессии, настройки интерфейса и логи сохраняются в:
+
+`<root>\tmp\teamworkai\`
+
+### Шаг 2. Установка llama.cpp (CUDA)
+
+Скачайте готовую CUDA-сборку llama.cpp для Windows с [официального GitHub-репозитория](https://github.com/ggml-org/llama.cpp) и распакуйте её в любую папку.
+
+Должен существовать файл:
+
+`<llama-folder>\llama-server.exe`
+
+Путь к нему необходимо указать в BAT-файлах на шаге 4.
+
+### Шаг 3. Загрузка GGUF-моделей
+
+Скачайте совместимые GGUF-модели в любую выбранную папку.
+
+Следующие файлы используются в поставляемых пресетах `TeamWorkAI_models.ini`:
+
+- `KAT-Coder-V2.5-Dev.APEX-I-NanoPlus-V2.1.gguf`
+- `mtp-KAT-Coder-V2.5-Dev-Q4_0.gguf`
+- `Tiel-Coder-35B-A3B-MTP-UD-IQ3_XXS.gguf`
+- `Cyber-Tiel-Coder-35B-A3B.APEX-I-NanoPlus.gguf`
+- `mtp-Cyber-Tiel-Coder-35B-A3B.gguf`
+
+Основные модели (одновременно активна одна модель, переключение выполняется через пресет). Файлы `mtp-*` — draft-модели для ускорения MTP.
+
+Также можно использовать другие совместимые модели GGUF, указав соответствующие пути и параметры в `TeamWorkAI_models.ini`.
+
+### Шаг 4. Настройка путей
+
+- В `TeamWorkAI_start.bat` — укажите путь к `llama-server.exe` (примерно строка 67).
+- В `TeamWorkAI_router.bat` (строки 23–25) — настройте цель `cd /d` (укажите папку llama.cpp или удалите эту команду, поскольку путь к серверу ниже абсолютный) и укажите путь к `llama-server.exe`.
+- В `TeamWorkAI_models.ini` — настройте `model =` (путь к основной GGUF-модели) и `spec-draft-model =` (путь к MTP draft-модели) в каждом соответствующем разделе.
+
+API-ключ `Q36` задан во всех BAT-файлах и в аргументе llama-server `--api-key`. При изменении ключа обновите его во всех файлах.
+
+### Шаг 5. Запуск
+
+- `TeamWorkAI_start.bat` — скрытый запуск всей цепочки: router (8080) → chat (8090) → runner. Раннер самостоятельно открывает `http://127.0.0.1:8090/`. Для остановки каскада нажмите любую клавишу в окне запуска.
+- `TeamWorkAI_router.bat` — запускает только llama-server на порту 8080 для отладки моделей и пресетов.
+- `TeamWorkAI_stop.bat` — останавливает llama-server, runner и chat и закрывает их окна. Аргумент `browser` дополнительно закрывает вкладку чата.
+
+### Проверка работы
+
+- `GET http://127.0.0.1:8080/health` (Authorization: Bearer Q36)
+- `GET http://127.0.0.1:8080/v1/models`
+- Веб-интерфейс чата: `http://127.0.0.1:8090/`
+
+### Логи
+
+- `<root>\tmp\teamworkai\bridge\telemetry\router.log`
+- `<root>\tmp\teamworkai\bridge\telemetry\chat.log`
+- `<root>\tmp\teamworkai\bridge\telemetry\runner.log`
+- `<root>\tmp\teamworkai\logs\console_live.log`
+
+# LICENSE AND SOURCE CODE
+
+TeamWorkAI Chat is free software licensed under the GNU General Public License v3.0 only (GPL-3.0-only).
+Source code: https://github.com/fancyart3d/TeamWorkAIChat
+
+# ЛИЦЕНЗИЯ И ИСХОДНЫЙ КОД
+
+TeamWorkAI Chat — свободное программное обеспечение под лицензией GNU General Public License v3.0 only (GPL-3.0-only).
+Исходный код: https://github.com/fancyart3d/TeamWorkAIChat

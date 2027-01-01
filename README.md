@@ -1,11 +1,26 @@
-# TeamWorkAI
+# TeamWorkAI Chat
+
+![License](https://img.shields.io/badge/license-GPL--3.0--only-blue.svg)
+![Release](https://img.shields.io/github/v/release/fancyart3d/TeamWorkAIChat?label=release)
+![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D6.svg)
+![LLM engine](https://img.shields.io/badge/LLM%20engine-llama.cpp%20%2B%20CUDA-512BD4.svg)
 
 **A local multi-agent AI platform for Windows, powered by llama.cpp, GGUF models, and NVIDIA CUDA.**
 
-TeamWorkAI lets multiple locally hosted language models work on the same task in parallel. They generate independent responses, compare and challenge one another's conclusions through dialogue, and work toward a consolidated solution.
+TeamWorkAI Chat lets multiple locally hosted language models work on the same task in parallel. They generate independent responses, compare and challenge one another's conclusions through dialogue, and work toward a consolidated solution.
 
 **Project website:** https://fancyart3d.com/teamworkai.htm  
-**Current website release:** TeamWorkAI Chat 3.6
+**Current release:** TeamWorkAI Chat 3.6 — see [Releases](https://github.com/fancyart3d/TeamWorkAIChat/releases)  
+**Source code:** this repository, folder `ps1/teamworkai_bin/`
+
+## Screenshots
+
+| | |
+| --- | --- |
+| ![Chat interface: two models answer the same task in parallel](docs/screenshots/teamworkai1.jpg) | ![Settings: workspace root and rule directories](docs/screenshots/teamworkai2.jpg) |
+| ![Llama server tab: live telemetry of the llama-server router](docs/screenshots/teamworkai3.jpg) | ![Agent run: tool calls and model dialogue rounds](docs/screenshots/teamworkai4.jpg) |
+
+*Chat interface with parallel model responses · Settings (workspace root, rule directories) · Llama server telemetry · Agent run with tool calls and model dialogue.*
 
 ## Features
 
@@ -57,9 +72,9 @@ The project website documents this target environment:
 
 These are baseline figures from the project documentation, not a guarantee that every model or context size will fit in GPU memory. Actual requirements depend on the model architecture and quantization, context size, available VRAM/RAM, and GPU/CPU offload settings.
 
-## Distribution layout
+## Distribution and source code
 
-The website's documented `teamworkai_bin` package contains the following files:
+The complete set of scripts is stored in this repository under `ps1/teamworkai_bin/`. It is the same `teamworkai_bin` package that is distributed through the project website and the [Releases](https://github.com/fancyart3d/TeamWorkAIChat/releases) page:
 
 | File | Purpose |
 | --- | --- |
@@ -76,21 +91,23 @@ The website's documented `teamworkai_bin` package contains the following files:
 | `TeamWorkAI_stop.bat` | Stops the process chain. |
 | `TeamWorkAI_router.bat` | Starts the router separately for debugging. |
 | `TeamWorkAI.Chat.bat` | Starts the chat server separately. |
+| `TeamWorkAI_brief_and_install.txt` | Full description and installation instructions (English and Russian). |
 
-The table describes the distribution documented on the project website. It does not imply that every listed file is already committed to this Git repository.
+The scripts must keep the documented layout: the BAT files derive the workspace root as two levels above their own location, so the folder has to stay at `<root>\ps1\teamworkai_bin\`.
 
 ## Installation outline
 
-1. Unpack the `teamworkai_bin` folder under the workspace root, following the documented layout: `<root>\ps1\teamworkai_bin\`.
-2. Download a Windows CUDA build of llama.cpp and locate `llama-server.exe`.
-3. Download compatible GGUF model files and, where configured, MTP draft models.
-4. Set the llama.cpp executable and model paths in the BAT files and `TeamWorkAI_models.ini`.
-5. Launch the complete process chain with `TeamWorkAI_start.bat`. Use `TeamWorkAI_router.bat` to run the model router separately for debugging.
-6. Stop the process chain with `TeamWorkAI_stop.bat`.
+1. Download the current release from [Releases](https://github.com/fancyart3d/TeamWorkAIChat/releases) or from the [project website](https://fancyart3d.com/teamworkai.htm).
+2. Unpack the `teamworkai_bin` folder under the workspace root, following the documented layout: `<root>\ps1\teamworkai_bin\`.
+3. Download a Windows CUDA build of llama.cpp and locate `llama-server.exe`.
+4. Download compatible GGUF model files and, where configured, MTP draft models.
+5. Set the llama.cpp executable and model paths in the BAT files and `TeamWorkAI_models.ini`.
+6. Launch the complete process chain with `TeamWorkAI_start.bat`. Use `TeamWorkAI_router.bat` to run the model router separately for debugging.
+7. Stop the process chain with `TeamWorkAI_stop.bat`.
 
 The documented working-data directory is `<root>\tmp\teamworkai\`. It stores session/layout data and logs.
 
-For the full, version-specific installation instructions, model list, and configuration details, use the [project website](https://fancyart3d.com/teamworkai.htm).
+For the full, version-specific installation instructions, model list, and configuration details, use the [project website](https://fancyart3d.com/teamworkai.htm) or the file `TeamWorkAI_brief_and_install.txt` from the package.
 
 ## Security
 
@@ -98,6 +115,10 @@ For the full, version-specific installation instructions, model list, and config
 - Review API authentication, network binding, CORS, and firewall rules before exposing a service beyond localhost.
 - Download model weights and third-party tools from trusted sources.
 - Check the license terms of each model and dependency before redistributing it.
+
+## Contributing
+
+Bug reports and pull requests are welcome at https://github.com/fancyart3d/TeamWorkAIChat. Please do not include credentials, API keys, or private model files in issues, pull requests, or commits.
 
 ## Copyright and license
 
@@ -113,9 +134,13 @@ Contributions from third parties remain subject to their contributors' copyright
 
 ## Русский
 
-**TeamWorkAI** — локальная мультиагентная AI-платформа для Windows на базе llama.cpp, GGUF-моделей и NVIDIA CUDA.
+**TeamWorkAI Chat** — локальная мультиагентная AI-платформа для Windows на базе llama.cpp, GGUF-моделей и NVIDIA CUDA.
 
 Несколько локально запущенных языковых моделей одновременно работают над одной задачей: формируют независимые ответы, сравнивают и оспаривают выводы друг друга в диалоге и стремятся выработать согласованное решение.
+
+**Сайт проекта:** https://fancyart3d.com/teamworkai.htm  
+**Актуальный релиз:** TeamWorkAI Chat 3.6 — см. [Releases](https://github.com/fancyart3d/TeamWorkAIChat/releases)  
+**Исходный код:** этот репозиторий, папка `ps1/teamworkai_bin/`
 
 ### Возможности
 
@@ -145,5 +170,6 @@ Windows 10/11 x64, NVIDIA GPU с CUDA (Compute Capability 7.0+), PowerShell 5.1+
 
 ### Установка
 
-Полная инструкция, актуальный дистрибутив TeamWorkAI Chat 3.6, список моделей и параметры конфигурации находятся на [официальной странице проекта](https://fancyart3d.com/teamworkai.htm).
+Полный набор скриптов находится в папке `ps1/teamworkai_bin/` этого репозитория — он совпадает с дистрибутивом `teamworkai_bin` с сайта проекта. Распакуйте папку по схеме `<root>\ps1\teamworkai_bin\`, укажите пути к llama.cpp и GGUF-моделям в BAT-файлах и `TeamWorkAI_models.ini`, затем запустите `TeamWorkAI_start.bat`.
 
+Полная инструкция, актуальный дистрибутив TeamWorkAI Chat 3.6, список моделей и параметры конфигурации находятся на [официальной странице проекта](https://fancyart3d.com/teamworkai.htm) и в файле `TeamWorkAI_brief_and_install.txt`.
